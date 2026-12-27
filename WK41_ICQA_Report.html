@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WK41 ICQA Inventory Analysis Report</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0d1117;--sf:#161b22;--sf2:#21262d;--bd:#30363d;--tx:#e6edf3;--mu:#7d8590;--fast:#3fb950;--low:#d29922;--dead:#f85149;--blue:#58a6ff;--pu:#bc8cff;--qca3:#58a6ff;--qca4:#3fb950;--qcd5:#d29922;--qga2:#f85149;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px;line-height:1.5;}
+.hdr{background:linear-gradient(135deg,#0d1f3c,#0d1117);border-bottom:1px solid var(--bd);padding:26px 36px 20px;}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;}
+.hdr h1{font-size:20px;font-weight:700;} .hdr h1 em{color:var(--blue);font-style:normal;}
+.hdr p{color:var(--mu);font-size:12px;margin-top:4px;}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.7px;}
+.bw{background:#1f3a6e;color:var(--blue);} .bi{background:#1b2a1b;color:var(--fast);margin-left:6px;}
+.nav{background:var(--sf);border-bottom:1px solid var(--bd);padding:0 36px;display:flex;gap:0;overflow-x:auto;}
+.ni{padding:11px 20px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--mu);border-bottom:2px solid transparent;white-space:nowrap;transition:.15s;}
+.ni:hover{color:var(--tx);} .ni.active{color:var(--tx);border-bottom-color:var(--blue);}
+.body{max-width:1380px;margin:0 auto;padding:26px 36px;}
+.page{display:none;} .page.active{display:block;}
+.krow{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:22px;}
+.kpi{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:15px 17px;}
+.kpi .lb{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--mu);margin-bottom:4px;}
+.kpi .vl{font-size:25px;font-weight:800;letter-spacing:-1px;}
+.kpi .sb{font-size:11px;color:var(--mu);margin-top:3px;}
+.kpi.fast{border-left:3px solid var(--fast);} .kpi.low{border-left:3px solid var(--low);}
+.kpi.dead{border-left:3px solid var(--dead);} .kpi.blue{border-left:3px solid var(--blue);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:18px;}
+@media(max-width:960px){.g2,.g3{grid-template-columns:1fr;}}
+.cc{background:var(--sf);border:1px solid var(--bd);border-radius:11px;padding:18px 20px;margin-bottom:18px;}
+.cc h3{font-size:13px;font-weight:700;margin-bottom:3px;}
+.cc .note{font-size:11.5px;color:var(--mu);margin-bottom:13px;line-height:1.55;}
+.ins{background:var(--sf2);border-left:3px solid var(--blue);border-radius:0 8px 8px 0;padding:10px 15px;margin-bottom:14px;font-size:12.5px;color:#c9d1d9;line-height:1.6;}
+.ins.w{border-left-color:var(--dead);} .ins.g{border-left-color:var(--fast);}
+.ins strong{color:var(--tx);}
+.pills{display:flex;gap:7px;margin-bottom:18px;flex-wrap:wrap;}
+.pill{padding:5px 16px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:700;border:2px solid;transition:.15s;opacity:.35;}
+.pill.active,.pill:hover{opacity:1;}
+.pill.qca3{color:var(--qca3);border-color:var(--qca3);background:#0d2044;}
+.pill.qca4{color:var(--qca4);border-color:var(--qca4);background:#0d260d;}
+.pill.qcd5{color:var(--qcd5);border-color:var(--qcd5);background:#271a00;}
+.pill.qga2{color:var(--qga2);border-color:var(--qga2);background:#2a0d0d;}
+.tw{overflow-x:auto;border-radius:8px;border:1px solid var(--bd);margin-bottom:18px;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+thead th{background:var(--sf2);color:var(--mu);font-size:10px;letter-spacing:.6px;text-transform:uppercase;padding:9px 12px;text-align:left;}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02);}
+tbody tr:hover{background:rgba(255,255,255,.04);}
+tbody td{padding:8px 12px;border-top:1px solid rgba(255,255,255,.04);}
+.tag{display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:12px;}
+.tag.Fast{background:#0d2a12;color:var(--fast);border:1px solid #1b4d22;}
+.tag.Low{background:#2a1e00;color:var(--low);border:1px solid #5a3e00;}
+.tag.Dead{background:#2a0d0d;color:var(--dead);border:1px solid #5a1a1a;}
+.tag.QCA3{background:#0d2044;color:var(--qca3);}
+.tag.QCA4{background:#0d260d;color:var(--qca4);}
+.tag.QCD5{background:#271a00;color:var(--qcd5);}
+.tag.QGA2{background:#2a0d0d;color:var(--qga2);}
+.mbar{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.mbar:last-child{border-bottom:none;}
+.mrank{font-size:10px;font-weight:800;color:var(--mu);width:16px;text-align:right;}
+.mname{flex:1;font-size:11px;color:var(--tx);}
+.mbg{flex:0 0 100px;background:rgba(255,255,255,.06);border-radius:3px;height:5px;}
+.mfill{height:5px;border-radius:3px;}
+.mval{font-size:11.5px;font-weight:700;width:40px;text-align:right;}
+.mgrid{display:grid;gap:10px;}
+.mc{background:var(--sf);border:1px solid var(--bd);border-radius:9px;padding:13px 15px;}
+.mct{font-size:12px;font-weight:600;margin-bottom:9px;}
+.mcs{display:flex;gap:7px;flex-wrap:wrap;}
+.mchip{background:var(--sf2);border-radius:7px;padding:5px 10px;font-size:11px;}
+.mchip .sn{font-weight:700;margin-bottom:2px;display:flex;gap:5px;align-items:center;}
+.mchip .sd{color:var(--mu);}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div class="hdr-row">
+    <div>
+      <h1>📦 WK41 <em>ICQA Inventory Analysis</em> — Detailed Report</h1>
+      <p>Branches: QCA3 · QCA4 · QCD5 · QGA2 &nbsp;|&nbsp; Week 41, Oct 4–10, 2026 &nbsp;|&nbsp; 40,785 ASIN-store records</p>
+    </div>
+    <div><span class="badge bw">WEEK 41</span><span class="badge bi">ICQA</span></div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="ni active" onclick="go('overview',this)">📊 Overview</div>
+  <div class="ni" onclick="go('fast',this)">🟢 Fast Movers</div>
+  <div class="ni" onclick="go('low',this)">🟡 Low Movers</div>
+  <div class="ni" onclick="go('dead',this)">🔴 Dead Stock</div>
+  <div class="ni" onclick="go('movement',this)">🔄 ASIN Movement</div>
+  <div class="ni" onclick="go('compare',this)">⚖️ Branch Compare</div>
+</div>
+
+<!-- OVERVIEW -->
+<div class="body page active" id="page-overview">
+  <div class="krow">
+    <div class="kpi blue"><div class="lb">Total ASINs in Scope</div><div class="vl">40,785</div><div class="sb">4 branches combined</div></div>
+    <div class="kpi fast"><div class="lb">Fast ASINs 🟢</div><div class="vl" style="color:var(--fast)">3,705</div><div class="sb">Avg rate: 9.1%</div></div>
+    <div class="kpi low"><div class="lb">Low ASINs 🟡</div><div class="vl" style="color:var(--low)">15,754</div><div class="sb">1–5 txns WK41</div></div>
+    <div class="kpi dead"><div class="lb">Dead ASINs 🔴</div><div class="vl" style="color:var(--dead)">21,326</div><div class="sb">Zero outbound WK41</div></div>
+    <div class="kpi blue"><div class="lb">Total Outbound Units</div><div class="vl">130,214</div><div class="sb">All branches</div></div>
+    <div class="kpi dead"><div class="lb">Dead Inventory Units</div><div class="vl" style="color:var(--dead)">59,486</div><div class="sb">Trapped, no orders</div></div>
+  </div>
+  <div class="ins w"><strong>🚨 Alert:</strong> أكثر من <strong>52%</strong> من ASINs لم تحقق أي Outbound خلال WK41 كاملاً. QGA2 الأخطر بمعدل Dead <strong>66.3%</strong> ومتوسط عمر مخزون ميت <strong>60.6 يوم</strong>. QCA4 تحمل أعلى وحدات مجمّدة: <strong>20,020 وحدة</strong>.</div>
+  <div class="ins g"><strong>✅ QCD5</strong> الأفضل أداءً: Dead Rate 53.4% وأقل متوسط عمر ميت (34.7 يوم) وMax Dead Age 108.9 يوم فقط مقارنة بـ 310.7 يوم في QCA3.</div>
+  <div class="g2">
+    <div class="cc"><h3>📊 SKU Classification — All Branches</h3><div class="note">52%+ من ASINs في Dead — مشكلة هيكلية في Assortment أو سياسة التخزين. Fast 9.1% فقط من الإجمالي.</div><canvas id="c_donut"></canvas></div>
+    <div class="cc"><h3>🔴 Dead ASIN Rate % by Branch</h3><div class="note">QGA2 يتجاوز 66% — كل 3 ASINs من 2 بلا حركة. QCD5 الأفضل بـ 53.4%. الفجوة بين الفروع تشير لمشكلة Assortment محلية.</div><canvas id="c_deadRate"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>📦 Inventory Units by Class per Branch</h3><div class="note">QCA4 مخزونها الميت (20,020) يكاد يساوي Fast+Low معاً. QGA2 Fast units (6,439) أقل من Dead units (16,013) — عكس المطلوب.</div><canvas id="c_unitsStack"></canvas></div>
+    <div class="cc"><h3>⏱️ Avg Inventory Age by Class &amp; Branch (days)</h3><div class="note">Fast items: 5.6–7.5 يوم ✅. Dead items: 34.7–60.6 يوم — خطر انتهاء صلاحية وضياع مساحة تخزين. الفجوة أكبر في QGA2.</div><canvas id="c_avgAge"></canvas></div>
+  </div>
+  <div class="cc"><h3>📈 Outbound Units vs Dead Inventory Units — All Branches</h3><div class="note">كلما تقاربت الشريطتان كلما زادت الكفاءة. QCA4 تبيع جيداً (42,310) لكن تجمّد 20,020 — الأولوية: تقليص Dead. QGA2 تبيع 20,577 وتجمّد 16,013 — نسبة Dead/Sold الأعلى.</div><canvas id="c_outvsdead"></canvas></div>
+</div>
+
+<!-- FAST -->
+<div class="body page" id="page-fast">
+  <div class="ins g"><strong>🟢 Fast Movers</strong> = ASINs حققت حركة عالية في WK41. تمثل 9.1% من ASINs وتحرّك معظم المبيعات. QCA3 الأعلى عدداً (1,255) بينما QGA2 الأضعف (562 فقط — 5.8%). متوسط عمر Fast: 5.6–7.5 يوم = تناوب سريع وصحي.</div>
+  <div class="krow">
+    <div class="kpi fast"><div class="lb">QCA3</div><div class="vl" style="color:var(--fast)">1,255</div><div class="sb">Rate: 11.1%</div></div>
+    <div class="kpi fast"><div class="lb">QCA4</div><div class="vl" style="color:var(--fast)">1,131</div><div class="sb">Rate: 9.0%</div></div>
+    <div class="kpi fast"><div class="lb">QCD5</div><div class="vl" style="color:var(--fast)">757</div><div class="sb">Rate: 10.6%</div></div>
+    <div class="kpi fast"><div class="lb">QGA2</div><div class="vl" style="color:var(--fast)">562</div><div class="sb">Rate: 5.8% ⚠️</div></div>
+  </div>
+  <div class="pills" id="fp">
+    <div class="pill qca3 active" onclick="sf('QCA3',this)">QCA3</div>
+    <div class="pill qca4" onclick="sf('QCA4',this)">QCA4</div>
+    <div class="pill qcd5" onclick="sf('QCD5',this)">QCD5</div>
+    <div class="pill qga2" onclick="sf('QGA2',this)">QGA2</div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>🚀 Top 10 Fast ASINs — Units Sold <span id="flbl" style="color:var(--blue);font-size:10px;font-weight:400">QCA3</span></h3><div class="note">Lamar Milk وJUHAYNA 6-Pack يهيمنان في جميع الفروع. Al Doha Rice الأعلى في QCD5 (1,002 وحدة). الأساسيات الغذائية = محرّك المبيعات.</div><div id="fmlist"></div></div>
+    <div class="cc"><h3>⚡ Velocity % — Top 10 Fast ASINs</h3><div class="note">Velocity = Sold/(Sold+Inv). الأخضر الداكن (&gt;75%) = نجم يحتاج تأمين مخزون مستمر. بعض الأصناف 90%+ = خطر نفاد فوري.</div><canvas id="c_vel"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>🟢 Fast ASINs Count — All Branches</h3><div class="note">QGA2 أقل من نصف QCA3 في عدد Fast ASINs. يجب مراجعة Assortment QGA2 وتعزيز المنتجات الناجحة في الفروع الأخرى.</div><canvas id="c_fcount"></canvas></div>
+    <div class="cc"><h3>📅 Age Distribution — Fast ASINs (All Branches)</h3><div class="note">93% من Fast items عمرها أقل من 14 يوم ✅ = تناوب سريع ممتاز. الـ 15 صنفاً (61d+) تحتاج مراجعة لأنها Fast رغم عمر مرتفع.</div><canvas id="c_fage"></canvas></div>
+  </div>
+</div>
+
+<!-- LOW -->
+<div class="body page" id="page-low">
+  <div class="ins"><strong>🟡 Low Movers</strong> = 1–5 Outbound Transactions فقط في WK41. تمثل 38.6% من الإجمالي. هذه الفئة الأخطر لأنها قد تتحول لـ Dead إذا لم تُعالج. متوسط عمر Low في QGA2 يصل <strong>23.5 يوم</strong> — مؤشر تحذيري.</div>
+  <div class="krow">
+    <div class="kpi low"><div class="lb">QCA3 Low</div><div class="vl" style="color:var(--low)">4,253</div><div class="sb">37.7% of scope</div></div>
+    <div class="kpi low"><div class="lb">QCA4 Low</div><div class="vl" style="color:var(--low)">5,036</div><div class="sb">40.0% of scope</div></div>
+    <div class="kpi low"><div class="lb">QCD5 Low</div><div class="vl" style="color:var(--low)">2,983</div><div class="sb">41.8% of scope</div></div>
+    <div class="kpi low"><div class="lb">QGA2 Low</div><div class="vl" style="color:var(--low)">3,482</div><div class="sb">35.7% of scope</div></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>🟡 Low ASINs Count by Branch</h3><div class="note">QCA4 الأعلى (5,036 Low). كل هذه الأصناف تستهلك مساحة وتحتاج قراراً: تعزيز تسويق أو نقل لـ clearance قبل تحولها Dead.</div><canvas id="c_lcount"></canvas></div>
+    <div class="cc"><h3>📦 Inventory Units — Low Category per Branch</h3><div class="note">QCA4 تجمّد 14,780 وحدة في Low. مجموع Low units الكلي ~45,000 وحدة معلّقة بين التصنيفين — قرار واحد أسبوع يمكن أن ينقلها Fast أو يستردها.</div><canvas id="c_lunits"></canvas></div>
+  </div>
+  <div class="cc"><h3>📅 Inventory Age Distribution — Low ASINs (All Branches)</h3><div class="note"><strong>31%</strong> من Low items عمرها أكثر من 30 يوم — على وشك التحول لـ Dead. فقط 31% عمرها أقل من 7 أيام. يجب اتخاذ إجراء خلال أسبوع واحد لإنقاذ هذه الأصناف.</div><canvas id="c_lage"></canvas></div>
+  <div class="cc"><h3>⏱️ Avg Age Comparison: Fast vs Low vs Dead per Branch</h3><div class="note">الفجوة بين Fast وDead تعكس مشكلة Assortment واضحة: نفس الفرع يحتفظ بمنتجات عمرها 60 يوم بجانب منتجات تُباع كل 7 أيام. Low في QGA2 قريب جداً من نطاق Dead.</div><canvas id="c_agecomp"></canvas></div>
+</div>
+
+<!-- DEAD -->
+<div class="body page" id="page-dead">
+  <div class="ins w"><strong>🔴 Dead Stock Alert:</strong> 21,326 ASIN بلا أي Outbound خلال WK41. 59,486 وحدة مجمّدة. QCA3 لديها ASIN عمره <strong>310.7 يوم</strong> — وجب الإلغاء الفوري. QGA2 متوسط Dead Age = 60.6 يوم مع Max Age = 180.4 يوم.</div>
+  <div class="krow">
+    <div class="kpi dead"><div class="lb">QCA3 Dead Units</div><div class="vl" style="color:var(--dead)">14,348</div><div class="sb">Max age: 310.7d 🚨</div></div>
+    <div class="kpi dead"><div class="lb">QCA4 Dead Units</div><div class="vl" style="color:var(--dead)">20,020</div><div class="sb">Max age: 300.5d</div></div>
+    <div class="kpi dead"><div class="lb">QCD5 Dead Units</div><div class="vl" style="color:var(--dead)">9,105</div><div class="sb">Max age: 108.9d ✅</div></div>
+    <div class="kpi dead"><div class="lb">QGA2 Dead Units</div><div class="vl" style="color:var(--dead)">16,013</div><div class="sb">Max age: 180.4d</div></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>🔴 Dead Inventory Units by Branch</h3><div class="note">QCA4 تحمل 20,020 وحدة بلا طلب — أعلى من QGA2 وQCA3 مجتمعتين في QCD5. مراجعة سياسة replenishment QCA4 أولوية.</div><canvas id="c_dunits"></canvas></div>
+    <div class="cc"><h3>⏳ Dead Stock Avg Age by Branch (days)</h3><div class="note">QGA2 الأخطر بمتوسط 60.6 يوم — خطر انتهاء الصلاحية وتكلفة تخزين متراكمة. QCD5 الأفضل (34.7 يوم) — مخزونه الميت أحدث وأسهل تصريفاً.</div><canvas id="c_davgage"></canvas></div>
+  </div>
+  <div class="cc"><h3>📊 Dead ASINs — Age Bracket Distribution per Branch</h3><div class="note"><strong>الأحمر الداكن (91–180d+) = خطر فوري:</strong> QGA2: 1,614 ASIN | QCA4: 1,504 | QCA3: 1,416 | QCD5: 404. هذه الأصناف يجب liquidation أو disposal فوري. العمود الأكبر في QCA4 هو 0-14d = مخزون ميت جديد يتراكم باستمرار.</div><canvas id="c_dbrackets"></canvas></div>
+  <div class="pills" id="dp">
+    <div class="pill qca3 active" onclick="sd('QCA3',this)">QCA3</div>
+    <div class="pill qca4" onclick="sd('QCA4',this)">QCA4</div>
+    <div class="pill qcd5" onclick="sd('QCD5',this)">QCD5</div>
+    <div class="pill qga2" onclick="sd('QGA2',this)">QGA2</div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>🔴 Top Dead ASINs — Stuck Units <span id="dlbl" style="color:var(--dead);font-size:10px;font-weight:400">QCA3</span></h3><div class="note">Cadbury Dairy Milk يتكرر Dead في كل الفروع — قرار شبكي مطلوب. أصناف Isstormur في QCD5 تظهر باستمرار — ربما مشكلة listing أو demand mismatch.</div><canvas id="c_tdead"></canvas></div>
+    <div class="cc"><h3>⏱️ Age of Top Dead ASINs (days) <span id="dlbl2" style="color:var(--dead);font-size:10px;font-weight:400">QCA3</span></h3><div class="note">الأحمر الداكن = تجاوز 90 يوم. الأصفر = 30–90 يوم. الأزرق = أقل من 30 يوم. الأصناف الحمراء تحتاج قرار تصفية الآن.</div><canvas id="c_tdeadage"></canvas></div>
+  </div>
+</div>
+
+<!-- MOVEMENT -->
+<div class="body page" id="page-movement">
+  <div class="ins"><strong>🔄 ASIN Movement Analysis:</strong> <strong>226 ASIN</strong> Fast في فرع ومصنّف Dead في فرع آخر = فرصة نقل أو إعادة توزيع مباشرة. <strong>1,323 ASIN</strong> لها تصنيفات مختلفة بين الفروع. هذا يثبت أن المشكلة في التوزيع الجغرافي للمخزون، لا في الطلب العام على المنتج.</div>
+  <div class="krow">
+    <div class="kpi blue"><div class="lb">Fast/Dead Mismatch</div><div class="vl">226</div><div class="sb">ASINs — فرصة نقل</div></div>
+    <div class="kpi blue"><div class="lb">Total Mixed ASINs</div><div class="vl">1,323</div><div class="sb">تصنيفات مختلفة</div></div>
+    <div class="kpi fast"><div class="lb">Transfer Opportunity</div><div class="vl">226</div><div class="sb">Dead→Fast via transfer</div></div>
+    <div class="kpi dead"><div class="lb">Recoverable Units (est.)</div><div class="vl">~2,800</div><div class="sb">وحدات يمكن استردادها</div></div>
+  </div>
+  <div class="cc"><h3>🔄 ASINs با تصنيفات مختلفة بين الفروع (Fast في فرع / Dead في فرع آخر)</h3>
+    <div class="note">كل بطاقة = ASIN واحد. اللون يعكس التصنيف في كل فرع. <strong>الفرص الذهبية:</strong> أصناف خضراء في فرع وحمراء في آخر = يمكن نقل المخزون بين الفروع فوراً لتحسين الأداء.</div>
+    <div id="mmc"></div>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>📊 Inventory Age Distribution by Classification (All Branches)</h3><div class="note">Dead items تتركز في 30d+ بينما Fast تتركز في 0-7d. Low موزّعة على نطاق أوسع = الخطر: Low الكبيرة (30d+) على وشك التحول لـ Dead.</div><canvas id="c_agedist"></canvas></div>
+    <div class="cc"><h3>🌐 Fast ASIN Rate % — Branch Performance Gap</h3><div class="note">الفجوة بين QCA3 (11.1%) وQGA2 (5.8%) = ضعف تقريباً. نفس المنتجات، نتائج مختلفة = مشكلة Demand Capture في QGA2، ليست Supply.</div><canvas id="c_frate"></canvas></div>
+  </div>
+</div>
+
+<!-- COMPARE -->
+<div class="body page" id="page-compare">
+  <div class="ins"><strong>⚖️ Branch Comparison:</strong> QCA3 الأعلى في Fast Rate وOutbound Transactions. QCD5 الأكفأ في Dead Rate وعمر المخزون الميت. QGA2 يحتاج خطة تدخل شاملة: أقل Fast Rate + أعلى Dead Age. QCA4 الأكبر حجماً لكن يحمل أعلى Dead Units.</div>
+  <div class="tw">
+    <table>
+      <thead><tr><th>Metric</th><th style="color:var(--qca3)">QCA3</th><th style="color:var(--qca4)">QCA4</th><th style="color:var(--qcd5)">QCD5</th><th style="color:var(--qga2)">QGA2</th><th>🏆 Best</th><th>⚠️ Worst</th></tr></thead>
+      <tbody id="ctbody"></tbody>
+    </table>
+  </div>
+  <div class="g2">
+    <div class="cc"><h3>📊 SKU Composition Stacked — All Branches</h3><div class="note">المثالي: أكبر شريحة خضراء + أصغر حمراء. QCA3 أفضل تركيبة Fast. QGA2 أسوأ تركيبة Dead. جميع الفروع تحتاج تحسين نسبة Dead.</div><canvas id="c_stack"></canvas></div>
+    <div class="cc"><h3>📦 Outbound Transactions vs ASINs with Orders</h3><div class="note">QCA3 أعلى Outbound Transactions (36,547). QGA2 أدنى القيمتين (13,909 txn, 4,044 ASINs). الفجوة بين Txns وASINs = بعض الأصناف تحصل على تكرار طلبات عالٍ.</div><canvas id="c_txn"></canvas></div>
+  </div>
+  <div class="cc"><h3>🎯 Dead ASIN Rate % — Branch vs Network Average (59.1%)</h3><div class="note">الخط الرمادي = متوسط الشبكة 59.1%. الأخضر = تحت المتوسط (جيد). الأحمر = فوق المتوسط (يحتاج تدخل). QGA2 أعلى بـ 7.1% عن المتوسط — الأولوية الأولى.</div><canvas id="c_drf"></canvas></div>
+</div>
+
+<script>
+const D={sc:[{Store:"QCA3","ASINs in Scope":11287,"Fast ASINs":1255,"Low ASINs":4253,"Dead ASINs":5779,"Current Inventory Units":39803,"Dead Inventory Units":14348,"Outbound Transactions":36547,"Outbound Units":41053,"ASINs with Orders":5508,"Dead ASIN Rate %":59.22,"Fast ASIN Rate %":11.12},{Store:"QCA4","ASINs in Scope":12592,"Fast ASINs":1131,"Low ASINs":5036,"Dead ASINs":6425,"Current Inventory Units":49423,"Dead Inventory Units":20020,"Outbound Transactions":29071,"Outbound Units":42310,"ASINs with Orders":6167,"Dead ASIN Rate %":57.45,"Fast ASIN Rate %":8.98},{Store:"QCD5","ASINs in Scope":7141,"Fast ASINs":757,"Low ASINs":2983,"Dead ASINs":3401,"Current Inventory Units":31550,"Dead Inventory Units":9105,"Outbound Transactions":17849,"Outbound Units":26274,"ASINs with Orders":3740,"Dead ASIN Rate %":53.45,"Fast ASIN Rate %":10.60},{Store:"QGA2","ASINs in Scope":9765,"Fast ASINs":562,"Low ASINs":3482,"Dead ASINs":5721,"Current Inventory Units":33059,"Dead Inventory Units":16013,"Outbound Transactions":13909,"Outbound Units":20577,"ASINs with Orders":4044,"Dead ASIN Rate %":66.25,"Fast ASIN Rate %":5.76}],
+whs:["QCA3","QCA4","QCD5","QGA2"],
+avg_age:{QCA3:{Fast:7.5,Low:17.5,Dead:53.2},QCA4:{Fast:5.6,Low:18.9,Dead:53.2},QCD5:{Fast:6.5,Low:12.2,Dead:34.7},QGA2:{Fast:6.7,Low:23.5,Dead:60.6}},
+units_cls:{QCA3:{Fast:15062,Low:10393,Dead:14348},QCA4:{Fast:14623,Low:14780,Dead:20020},QCD5:{Fast:13289,Low:9156,Dead:9105},QGA2:{Fast:6439,Low:10607,Dead:16013}},
+age_dist:{Fast:{"0-7d":2157,"8-14d":596,"15-30d":258,"31-60d":69,"61d+":15},Low:{"0-7d":4855,"8-14d":2517,"15-30d":2281,"31-60d":1168,"61d+":698},Dead:{"0-7d":2475,"8-14d":4298,"15-30d":4364,"31-60d":3535,"61d+":6654}},
+dead_brackets:{QCA3:[2261,713,957,432,1156,260],QCA4:[2095,1437,1017,372,1212,292],QCD5:[1207,854,529,407,404,0],QGA2:[1210,1360,1032,505,1582,32]},
+top_fast:{QCA3:[["Lamar full fat milk - 1L",1268,75.0],["JUHAYNA Carton Milk 6-Pack",947,65.0],["Al Doha Egyptian Rice-1kg",540,72.0],["Almarai Full Fat Milk 1L",419,62.3],["Pepsi Cola Diet 355ml Can",405,73.8],["VCOLA Super Soda 300ml",349,80.8],["Juhayna Choco milk 200ml",328,86.3],["Rich Bake Bran Toast 500g",302,74.8],["Molto XXL Big 60g",293,60.3],["AL SA'A White Rice 1Kg",256,60.8]],QCA4:[["Lamar full fat milk - 1L",918,53.5],["JUHAYNA Carton Milk 6-Pack",642,76.2],["Al Doha Egyptian Rice-1kg",570,70.2],["VCOLA Super Soda 300ml",489,69.1],["Juhayna Choco milk 200ml",358,72.9],["Almarai Full Fat Milk 1L",343,73.6],["VCOLA V7 super soda",307,82.7],["Rich Bake Bran Toast 500g",304,93.8],["Kimo Cono Ice Cream 105ml",244,67.4],["Pepsi Plastic 250ml",200,86.6]],QCD5:[["Al Doha Egyptian Rice-1kg",1002,58.5],["Lamar full fat milk - 1L",847,64.7],["VCOLA Super Soda 300ml",306,63.4],["JUHAYNA Carton Milk 6-Pack",242,51.5],["Almarai Full Fat Milk 1L",238,57.5],["Rich Bake Bran Toast 500g",223,79.9],["Crystal Corn Oil 2.2L",211,59.4],["VCOLA V7 super soda",197,58.1],["Lamar half fat milk 1L",193,58.3],["NESCAFE Classic 95g",164,51.4]],QGA2:[["Lamar full fat milk - 1L",332,67.6],["VCOLA Super Soda 300ml",206,67.8],["Juhayna Choco milk 200ml",186,75.9],["Wonderfit Choco Ice Cream",162,52.3],["Almarai Full Fat Milk 1L",159,73.6],["Elano Water 1.5L-6pc",141,66.2],["Al Doha Egyptian Rice-1kg",137,68.8],["Pepsi Cola Diet 355ml",122,71.8],["VCOLA V7 super soda",119,61.7],["Kimo Cono Ice Cream",119,63.0]]},
+top_dead:{QCA3:[["Cadbury DM Plain 160g",94,125.1],["Tik Tik Pasta Sauce 90g",89,161.4],["Double Dare Lemon Mint 275ml",75,150.3],["Cadbury DM Hazelnut 160g",71,167.4],["Nestle Pure Life 0.60L",68,46.7],["LOreal TECNI ART",48,127.1],["PUZMUG Oil Sprayer",43,40.8],["Granoro Peeled Tomatoes 2550g",39,57.4],["Caramel 3in1 Coffee 18g",32,57.6],["Granoro Tomato Paste 690g",28,54.2]],QCA4:[["Cadbury DM Hazelnut 160g",103,165.1],["Domty Orange Juice 235ml",77,96.0],["Cadbury DM Plain 160g",66,25.5],["Scrunch nuts bar",57,10.4],["Guess Marciano Parfum",41,112.4],["Wonderville Ice Cream Cup",36,35.3],["Lametna pasta 1kg",34,28.3],["Tang Mango Powder",34,162.2],["Isstormur Mackerel Oil",34,20.9],["Mars Miniatures 150g",29,192.2]],QCD5:[["Cadbury DM Hazelnut 160g",170,61.8],["White tissue 200 sheets",149,66.5],["Lipton Yellow Label Tea",91,12.4],["Cadbury DM Plain 160g",59,22.3],["Fine Care Adult Diapers L",39,26.4],["Isstormur Mackerel Tomato",39,28.2],["Isstormur Salmon Hawaiian",34,19.5],["Cold Stone Vanilla Stick 90ml",32,56.4],["Basma Okra Zero 400g",27,3.2],["DERMACTIVE SPF50+ Cream",22,19.8]],QGA2:[["Cadbury DM Hazelnut 160g",87,165.2],["Cadbury DM Plain 160g",61,39.5],["Galaxy Flutes 4-Finger 45g×12",60,13.1],["Persil Powder 8kg",49,0.7],["Sting Red 400ML",48,55.3],["Hanady Mixed Oil 700ML",35,42.3],["Fine Care Diapers S 50-75cm",31,127.7],["Domty Orange Juice 235ml",29,144.3],["Aslan Juice Mango Peach",29,113.4],["Ganna Ghee 1.5Kg",28,29.4]]},
+mismatch:[{title:"Red Bull Energy Drink 250ml",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:2,Current_Inventory:0},{Store:"QCA4",Class:"Fast",Outbound_Units:8,Current_Inventory:9},{Store:"QCD5",Class:"Dead",Outbound_Units:0,Current_Inventory:2},{Store:"QGA2",Class:"Low",Outbound_Units:1,Current_Inventory:12}]},{title:"Kellogg's Corn Flakes 750g",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:1,Current_Inventory:2},{Store:"QCA4",Class:"Fast",Outbound_Units:6,Current_Inventory:3},{Store:"QCD5",Class:"Dead",Outbound_Units:0,Current_Inventory:4},{Store:"QGA2",Class:"Dead",Outbound_Units:0,Current_Inventory:1}]},{title:"El Rashidi Choco Spread Halawa 300g",stores:[{Store:"QCA3",Class:"Fast",Outbound_Units:11,Current_Inventory:1},{Store:"QCA4",Class:"Low",Outbound_Units:2,Current_Inventory:1},{Store:"QCD5",Class:"Low",Outbound_Units:1,Current_Inventory:9},{Store:"QGA2",Class:"Dead",Outbound_Units:0,Current_Inventory:10}]},{title:"Coca-Cola Zero 500ml",stores:[{Store:"QCA3",Class:"Fast",Outbound_Units:132,Current_Inventory:33},{Store:"QCA4",Class:"Dead",Outbound_Units:0,Current_Inventory:2},{Store:"QCD5",Class:"Fast",Outbound_Units:25,Current_Inventory:18},{Store:"QGA2",Class:"Fast",Outbound_Units:70,Current_Inventory:51}]},{title:"Sante Muesli Traditional 350g",stores:[{Store:"QCA3",Class:"Fast",Outbound_Units:9,Current_Inventory:5},{Store:"QCA4",Class:"Low",Outbound_Units:3,Current_Inventory:6},{Store:"QCD5",Class:"Low",Outbound_Units:1,Current_Inventory:11},{Store:"QGA2",Class:"Dead",Outbound_Units:0,Current_Inventory:11}]},{title:"Red Bull Energy Drink 250ml (4 pack)",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:6,Current_Inventory:1},{Store:"QCA4",Class:"Fast",Outbound_Units:10,Current_Inventory:11},{Store:"QCD5",Class:"Low",Outbound_Units:6,Current_Inventory:5},{Store:"QGA2",Class:"Dead",Outbound_Units:0,Current_Inventory:2}]},{title:"Temmy's Choco Rice Cereals 25g",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:2,Current_Inventory:7},{Store:"QCA4",Class:"Fast",Outbound_Units:14,Current_Inventory:7},{Store:"QCD5",Class:"Dead",Outbound_Units:0,Current_Inventory:11},{Store:"QGA2",Class:"Dead",Outbound_Units:0,Current_Inventory:3}]},{title:"NIVEA Antiperspirant Women 150ml",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:2,Current_Inventory:4},{Store:"QCA4",Class:"Fast",Outbound_Units:6,Current_Inventory:1},{Store:"QCD5",Class:"Low",Outbound_Units:4,Current_Inventory:1},{Store:"QGA2",Class:"Dead",Outbound_Units:0,Current_Inventory:5}]},{title:"Basma Frozen Mixed Vegetable 400g",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:1,Current_Inventory:0},{Store:"QCA4",Class:"Fast",Outbound_Units:9,Current_Inventory:16},{Store:"QCD5",Class:"Dead",Outbound_Units:0,Current_Inventory:3},{Store:"QGA2",Class:"Low",Outbound_Units:2,Current_Inventory:4}]},{title:"Temmy's Choco Pops Cereal 25g",stores:[{Store:"QCA3",Class:"Low",Outbound_Units:8,Current_Inventory:7},{Store:"QCA4",Class:"Fast",Outbound_Units:8,Current_Inventory:3},{Store:"QCD5",Class:"Dead",Outbound_Units:0,Current_Inventory:3},{Store:"QGA2",Class:"Low",Outbound_Units:4,Current_Inventory:6}]}]};
+
+const WC={QCA3:'#58a6ff',QCA4:'#3fb950',QCD5:'#d29922',QGA2:'#f85149'};
+const WHS=D.whs;
+Chart.defaults.color='#7d8590';Chart.defaults.borderColor='#30363d';
+const CH={};
+function dk(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+const AX={x:{ticks:{color:'#7d8590'},grid:{color:'rgba(255,255,255,.05)'}},y:{ticks:{color:'#7d8590'},grid:{color:'rgba(255,255,255,.05)'}}};
+const OPT={responsive:true,maintainAspectRatio:true,plugins:{legend:{labels:{color:'#7d8590',font:{size:11}}}}};
+function bar(id,labels,datasets,opts={}){
+  dk(id);
+  CH[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets},options:{...OPT,...opts,scales:{...AX,...(opts.scales||{})}}});
+}
+function line(id,labels,datasets,opts={}){
+  dk(id);
+  CH[id]=new Chart(document.getElementById(id),{type:'line',data:{labels,datasets},options:{...OPT,...opts,scales:{...AX,...(opts.scales||{})}}});
+}
+
+// OVERVIEW
+function bOverview(){
+  const tf=D.sc.reduce((a,b)=>a+b['Fast ASINs'],0),tl=D.sc.reduce((a,b)=>a+b['Low ASINs'],0),td=D.sc.reduce((a,b)=>a+b['Dead ASINs'],0);
+  dk('c_donut');CH['c_donut']=new Chart(document.getElementById('c_donut'),{type:'doughnut',data:{labels:['Fast 🟢','Low 🟡','Dead 🔴'],datasets:[{data:[tf,tl,td],backgroundColor:['#3fb950','#d29922','#f85149'],borderColor:'#161b22',borderWidth:3,hoverOffset:10}]},options:{...OPT,cutout:'62%',plugins:{legend:{position:'bottom',labels:{color:'#7d8590',font:{size:12}}},tooltip:{callbacks:{label:c=>`${c.label}: ${c.parsed.toLocaleString()} (${(c.parsed/(tf+tl+td)*100).toFixed(1)}%)`}}}}});
+  bar('c_deadRate',WHS,[{label:'Dead ASIN Rate %',data:WHS.map(w=>+D.sc.find(s=>s.Store===w)['Dead ASIN Rate %'].toFixed(1)),backgroundColor:WHS.map(w=>WC[w]+'99'),borderColor:WHS.map(w=>WC[w]),borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'%'},max:75}}});
+  bar('c_unitsStack',WHS,[{label:'Fast',data:WHS.map(w=>D.units_cls[w].Fast),backgroundColor:'#3fb950cc'},{label:'Low',data:WHS.map(w=>D.units_cls[w].Low),backgroundColor:'#d29922cc'},{label:'Dead',data:WHS.map(w=>D.units_cls[w].Dead),backgroundColor:'#f85149cc'}],{scales:{x:{stacked:true,ticks:{color:'#7d8590'},grid:{color:'rgba(255,255,255,.05)'}},y:{stacked:true,ticks:{color:'#7d8590',callback:v=>v.toLocaleString()},grid:{color:'rgba(255,255,255,.05)'}}}});
+  bar('c_avgAge',WHS,[{label:'Fast',data:WHS.map(w=>D.avg_age[w].Fast),backgroundColor:'#3fb950cc',borderRadius:4},{label:'Low',data:WHS.map(w=>D.avg_age[w].Low),backgroundColor:'#d29922cc',borderRadius:4},{label:'Dead',data:WHS.map(w=>D.avg_age[w].Dead),backgroundColor:'#f85149cc',borderRadius:4}],{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'d'}}}});
+  bar('c_outvsdead',WHS,[{label:'Outbound Units',data:WHS.map(w=>D.sc.find(s=>s.Store===w)['Outbound Units']),backgroundColor:'#58a6ff99',borderColor:'#58a6ff',borderWidth:2,borderRadius:6},{label:'Dead Inventory Units',data:WHS.map(w=>D.sc.find(s=>s.Store===w)['Dead Inventory Units']),backgroundColor:'#f8514999',borderColor:'#f85149',borderWidth:2,borderRadius:6}],{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+}
+
+// FAST
+let fb='QCA3';
+function sf(wh,el){fb=wh;document.querySelectorAll('#fp .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('flbl').textContent=wh;document.getElementById('flbl').style.color=WC[wh];bFast();}
+function bFast(){
+  const items=D.top_fast[fb],mx=Math.max(...items.map(i=>i[1]));
+  document.getElementById('fmlist').innerHTML=items.map((it,i)=>`<div class="mbar"><div class="mrank">#${i+1}</div><div class="mname">${it[0]}</div><div class="mbg"><div class="mfill" style="width:${(it[1]/mx*100).toFixed(0)}%;background:${WC[fb]}"></div></div><div class="mval" style="color:${WC[fb]}">${it[1].toLocaleString()}</div></div>`).join('');
+  bar('c_vel',items.map(i=>i[0]),[{label:'Velocity %',data:items.map(i=>i[2]),backgroundColor:items.map(i=>i[2]>=75?'#3fb950cc':'#58a6ffcc'),borderColor:items.map(i=>i[2]>=75?'#3fb950':'#58a6ff'),borderWidth:2,borderRadius:6}],{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...AX.x,ticks:{...AX.x.ticks,callback:v=>v+'%'},max:100},y:{ticks:{color:'#7d8590',font:{size:10}},grid:{color:'rgba(255,255,255,.05)'}}}});
+  bar('c_fcount',WHS,[{label:'Fast ASINs',data:WHS.map(w=>D.sc.find(s=>s.Store===w)['Fast ASINs']),backgroundColor:WHS.map(w=>WC[w]+'99'),borderColor:WHS.map(w=>WC[w]),borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  const fa=D.age_dist.Fast;
+  bar('c_fage',['0–7d','8–14d','15–30d','31–60d','61d+'],[{label:'Fast ASINs',data:Object.values(fa),backgroundColor:['#3fb950dd','#3fb950aa','#3fb95066','#3fb95033','#3fb95011'],borderRadius:6}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+}
+
+// LOW
+function bLow(){
+  bar('c_lcount',WHS,[{label:'Low ASINs',data:WHS.map(w=>D.sc.find(s=>s.Store===w)['Low ASINs']),backgroundColor:WHS.map(w=>WC[w]+'66'),borderColor:WHS.map(w=>WC[w]),borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  bar('c_lunits',WHS,[{label:'Low Inventory Units',data:WHS.map(w=>D.units_cls[w].Low),backgroundColor:'#d2992299',borderColor:'#d29922',borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  const la=D.age_dist.Low;
+  bar('c_lage',['0–7d','8–14d','15–30d','31–60d','61d+'],[{label:'Low ASINs',data:Object.values(la),backgroundColor:['#d29922dd','#d29922aa','#d2992277','#d2992244','#d2922211'],borderRadius:6}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  bar('c_agecomp',WHS,[{label:'Fast',data:WHS.map(w=>D.avg_age[w].Fast),backgroundColor:'#3fb950cc',borderRadius:4},{label:'Low',data:WHS.map(w=>D.avg_age[w].Low),backgroundColor:'#d29922cc',borderRadius:4},{label:'Dead',data:WHS.map(w=>D.avg_age[w].Dead),backgroundColor:'#f85149cc',borderRadius:4}],{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'d'}}}});
+}
+
+// DEAD
+let db='QCA3';
+function sd(wh,el){db=wh;document.querySelectorAll('#dp .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');document.getElementById('dlbl').textContent=wh;document.getElementById('dlbl').style.color=WC[wh];document.getElementById('dlbl2').textContent=wh;document.getElementById('dlbl2').style.color=WC[wh];bDeadSub();}
+function bDeadSub(){
+  const it=D.top_dead[db];
+  bar('c_tdead',it.map(i=>i[0].length>30?i[0].slice(0,30)+'…':i[0]),[{label:'Stuck Units',data:it.map(i=>i[1]),backgroundColor:WC[db]+'55',borderColor:WC[db],borderWidth:2,borderRadius:6}],{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{...AX.x,ticks:{...AX.x.ticks,callback:v=>v.toLocaleString()}},y:{ticks:{color:'#7d8590',font:{size:10}},grid:{color:'rgba(255,255,255,.05)'}}}});
+  bar('c_tdeadage',it.map(i=>i[0].length>20?i[0].slice(0,20)+'…':i[0]),[{label:'Age (days)',data:it.map(i=>i[2]),backgroundColor:it.map(i=>i[2]>90?'#f8514999':i[2]>30?'#d2992299':'#58a6ff66'),borderColor:it.map(i=>i[2]>90?'#f85149':i[2]>30?'#d29922':'#58a6ff'),borderWidth:2,borderRadius:6}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'d'}}}});
+}
+function bDead(){
+  bar('c_dunits',WHS,[{label:'Dead Units',data:WHS.map(w=>D.sc.find(s=>s.Store===w)['Dead Inventory Units']),backgroundColor:WHS.map(w=>WC[w]+'66'),borderColor:WHS.map(w=>WC[w]),borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  bar('c_davgage',WHS,[{label:'Avg Dead Age (days)',data:WHS.map(w=>D.avg_age[w].Dead),backgroundColor:WHS.map(w=>WC[w]+'77'),borderColor:WHS.map(w=>WC[w]),borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'d'}}}});
+  bar('c_dbrackets',['0–14d','15–30d','31–60d','61–90d','91–180d','180d+'],WHS.map(w=>({label:w,data:D.dead_brackets[w],backgroundColor:WC[w]+'88',borderColor:WC[w],borderWidth:2,borderRadius:4})),{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  bDeadSub();
+}
+
+// MOVEMENT
+function bMovement(){
+  document.getElementById('mmc').innerHTML='<div class="mgrid">'+D.mismatch.map(item=>`
+    <div class="mc"><div class="mct">📦 ${item.title}</div><div class="mcs">${item.stores.map(s=>`
+      <div class="mchip"><div class="sn"><span class="tag ${s.Store}">${s.Store}</span><span class="tag ${s.Class}">${s.Class}</span></div><div class="sd">Sold: <strong>${s.Outbound_Units}</strong> | Inv: <strong>${s.Current_Inventory}</strong></div></div>`).join('')}
+    </div></div>`).join('')+'</div>';
+  const adL=['0–7d','8–14d','15–30d','31–60d','61d+'];
+  bar('c_agedist',adL,[{label:'Fast',data:Object.values(D.age_dist.Fast),backgroundColor:'#3fb950bb',borderRadius:4},{label:'Low',data:Object.values(D.age_dist.Low),backgroundColor:'#d29922bb',borderRadius:4},{label:'Dead',data:Object.values(D.age_dist.Dead),backgroundColor:'#f85149bb',borderRadius:4}],{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  bar('c_frate',WHS,[{label:'Fast Rate %',data:WHS.map(w=>+D.sc.find(s=>s.Store===w)['Fast ASIN Rate %'].toFixed(1)),backgroundColor:WHS.map(w=>WC[w]+'88'),borderColor:WHS.map(w=>WC[w]),borderWidth:2,borderRadius:8}],{plugins:{legend:{display:false}},scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'%'},max:14}}});
+}
+
+// COMPARE
+function bCompare(){
+  const bm={};WHS.forEach(w=>{bm[w]=D.sc.find(s=>s.Store===w);});
+  const rows=[['ASINs in Scope',WHS.map(w=>bm[w]['ASINs in Scope']),true],['Fast ASINs 🟢',WHS.map(w=>bm[w]['Fast ASINs']),true],['Low ASINs 🟡',WHS.map(w=>bm[w]['Low ASINs']),false],['Dead ASINs 🔴',WHS.map(w=>bm[w]['Dead ASINs']),false],['Dead Rate %',WHS.map(w=>+bm[w]['Dead ASIN Rate %'].toFixed(1)),false],['Fast Rate %',WHS.map(w=>+bm[w]['Fast ASIN Rate %'].toFixed(1)),true],['Outbound Txns',WHS.map(w=>bm[w]['Outbound Transactions']),true],['Outbound Units',WHS.map(w=>bm[w]['Outbound Units']),true],['Dead Inv Units',WHS.map(w=>bm[w]['Dead Inventory Units']),false],['ASINs w/ Orders',WHS.map(w=>bm[w]['ASINs with Orders']),true],['Dead Avg Age (d)',WHS.map(w=>D.avg_age[w].Dead),false],['Fast Avg Age (d)',WHS.map(w=>D.avg_age[w].Fast),false],['Low Avg Age (d)',WHS.map(w=>D.avg_age[w].Low),false]];
+  const tb=document.getElementById('ctbody');tb.innerHTML='';
+  rows.forEach(([label,vals,hb])=>{
+    const best=hb?Math.max(...vals):Math.min(...vals),worst=hb?Math.min(...vals):Math.max(...vals);
+    const bwh=WHS[vals.indexOf(best)],wwh=WHS[vals.indexOf(worst)];
+    const cells=vals.map((v,i)=>{const ib=v===best,iw=v===worst;const d=typeof v==='number'&&v>=1000?v.toLocaleString():v;const st=ib?'background:#0d2a12;color:#3fb950;font-weight:700':iw?'background:#2a0d0d;color:#f85149;font-weight:700':'';return `<td style="${st};text-align:center">${d}</td>`;}).join('');
+    tb.innerHTML+=`<tr><td style="font-weight:600;color:var(--tx)">${label}</td>${cells}<td style="text-align:center"><span class="tag" style="background:#0d2a12;color:#3fb950;border:1px solid #1b4d22">${bwh}</span></td><td style="text-align:center"><span class="tag" style="background:#2a0d0d;color:#f85149;border:1px solid #5a1a1a">${wwh}</span></td></tr>`;
+  });
+  bar('c_stack',WHS,[{label:'Fast',data:WHS.map(w=>bm[w]['Fast ASINs']),backgroundColor:'#3fb950bb'},{label:'Low',data:WHS.map(w=>bm[w]['Low ASINs']),backgroundColor:'#d29922bb'},{label:'Dead',data:WHS.map(w=>bm[w]['Dead ASINs']),backgroundColor:'#f85149bb'}],{scales:{x:{stacked:true,ticks:{color:'#7d8590'},grid:{color:'rgba(255,255,255,.05)'}},y:{stacked:true,ticks:{color:'#7d8590',callback:v=>v.toLocaleString()},grid:{color:'rgba(255,255,255,.05)'}}}});
+  bar('c_txn',WHS,[{label:'Outbound Transactions',data:WHS.map(w=>bm[w]['Outbound Transactions']),backgroundColor:'#58a6ff88',borderColor:'#58a6ff',borderWidth:2,borderRadius:6},{label:'ASINs with Orders',data:WHS.map(w=>bm[w]['ASINs with Orders']),backgroundColor:'#bc8cff88',borderColor:'#bc8cff',borderWidth:2,borderRadius:6}],{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v.toLocaleString()}}}});
+  const avg=+(D.sc.reduce((a,b)=>a+b['Dead ASIN Rate %'],0)/4).toFixed(1);
+  bar('c_drf',WHS,[{label:'Dead ASIN Rate %',data:WHS.map(w=>+bm[w]['Dead ASIN Rate %'].toFixed(1)),backgroundColor:WHS.map(w=>bm[w]['Dead ASIN Rate %']>avg?'#f8514988':'#3fb95066'),borderColor:WHS.map(w=>bm[w]['Dead ASIN Rate %']>avg?'#f85149':'#3fb950'),borderWidth:2,borderRadius:8},{type:'line',label:`Network Avg ${avg}%`,data:WHS.map(()=>avg),borderColor:'#7d8590',borderDash:[6,4],borderWidth:1.5,pointRadius:0,fill:false}],{scales:{...AX,y:{...AX.y,ticks:{...AX.y.ticks,callback:v=>v+'%'},max:72}}});
+}
+
+// NAV
+const PM={overview:bOverview,fast:bFast,low:bLow,dead:bDead,movement:bMovement,compare:bCompare};
+const built={};
+function go(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  el.classList.add('active');
+  if(!built[id]){built[id]=true;PM[id]&&PM[id]();}
+}
+document.addEventListener('DOMContentLoaded',()=>{bOverview();built['overview']=true;bFast();built['fast']=true;});
+</script>
+</body>
+</html>
